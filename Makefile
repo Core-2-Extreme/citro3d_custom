@@ -31,21 +31,38 @@ INCLUDES	:=	include
 #---------------------------------------------------------------------------------
 ARCH	:=	-march=armv6k -mtune=mpcore -mfloat-abi=hard -mtp=soft
 
+#Start of 3ds branch modification.
+ifeq (0,1)
+CFLAGS	:=	-g -Wall -Wno-sizeof-array-div -Werror -mword-relocations \
+			-ffunction-sections -fdata-sections \
+			$(ARCH) $(BUILD_CFLAGS)
+endif
 CFLAGS	:=	-Wall -Wno-sizeof-array-div -Werror -mword-relocations \
 			-ffunction-sections -fdata-sections \
 			$(ARCH) $(BUILD_CFLAGS)
+#End of 3ds branch modification.
 
 CFLAGS	+=	$(INCLUDE) -D__3DS__ -DCITRO3D_BUILD
 
 CXXFLAGS	:= $(CFLAGS) -fno-rtti -fno-exceptions -std=gnu++11
 
+#Start of 3ds branch modification.
+ifeq (0,1)
+ASFLAGS	:=	-g $(ARCH) $(DEFINES)
+endif
 ASFLAGS	:=	$(ARCH) $(DEFINES)
+#End of 3ds branch modification.
 
 #---------------------------------------------------------------------------------
 # list of directories containing libraries, this must be the top level containing
 # include and lib
 #---------------------------------------------------------------------------------
+#Start of 3ds branch modification.
+ifeq (0,1)
+LIBDIRS	:= $(CTRULIB)
+endif
 LIBDIRS	:= $(DESTDIR)$(DEVKITPRO)/extra_lib
+#End of 3ds branch modification.
 
 #---------------------------------------------------------------------------------
 # no real need to edit anything past this point unless you need to add additional
@@ -86,7 +103,12 @@ export INCLUDE	:=	$(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
 .PHONY: clean all doc
 
 #---------------------------------------------------------------------------------
-all: lib/libcitro3d.a #lib/libcitro3dd.a
+#Start of 3ds branch modification.
+ifeq (0,1)
+all: lib/libcitro3d.a lib/libcitro3dd.a
+endif
+all: lib/libcitro3d.a
+#End of 3ds branch modification.
 
 doc:
 	@doxygen Doxyfile
@@ -100,8 +122,14 @@ dist-src:
 dist: dist-src dist-bin
 
 install: dist-bin
+#Start of 3ds branch modification.
+ifeq (0,1)
+	mkdir -p $(DESTDIR)$(DEVKITPRO)/libctru
+	bzip2 -cd citro3d-$(VERSION).tar.bz2 | tar -xf - -C $(DESTDIR)$(DEVKITPRO)/libctru
+endif
 	mkdir -p $(DESTDIR)$(DEVKITPRO)/extra_lib
 	bzip2 -cd citro3d-$(VERSION).tar.bz2 | tar -xf - -C $(DESTDIR)$(DEVKITPRO)/extra_lib
+#End of 3ds branch modification.
 
 lib:
 	@[ -d $@ ] || mkdir -p $@
@@ -119,12 +147,16 @@ lib/libcitro3d.a : lib release $(SOURCES) $(INCLUDES)
 	--no-print-directory -C release \
 	-f $(CURDIR)/Makefile
 
-# lib/libcitro3dd.a : lib debug $(SOURCES) $(INCLUDES)
-# 	@$(MAKE) BUILD=debug OUTPUT=$(CURDIR)/$@ \
-# 	BUILD_CFLAGS="-DDEBUG=1 -Og" \
-# 	DEPSDIR=$(CURDIR)/debug \
-# 	--no-print-directory -C debug \
-# 	-f $(CURDIR)/Makefile
+#Start of 3ds branch modification.
+ifeq (0,1)
+lib/libcitro3dd.a : lib debug $(SOURCES) $(INCLUDES)
+	@$(MAKE) BUILD=debug OUTPUT=$(CURDIR)/$@ \
+	BUILD_CFLAGS="-DDEBUG=1 -Og" \
+	DEPSDIR=$(CURDIR)/debug \
+	--no-print-directory -C debug \
+	-f $(CURDIR)/Makefile
+endif
+#End of 3ds branch modification.
 
 #---------------------------------------------------------------------------------
 clean:
